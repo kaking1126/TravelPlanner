@@ -1,83 +1,60 @@
 import { useState } from 'react';
-import { ConfigProvider, Layout, Button, Modal } from 'antd';
-import { BellOutlined } from '@ant-design/icons';
-import NotificationsPage from './components/NotificationsPage';
-import PlanList from './components/PlanList';
-import PlanEditor from './components/PlanEditor';
-import { usePlanListViewModel } from './viewmodels/usePlanListViewModel';
-import { Plan } from './timetable';
-
-const { Header, Content } = Layout;
+import { AppHeader } from './components/AppHeader';
+import { PlanDashboard } from './components/PlanDashboard';
+import { PlanWorkspace } from './components/PlanWorkspace';
+import { useTheme } from './hooks/useTheme';
+import { createEmptyPlan, useTripStore } from './hooks/useTripStore';
+import { Destination, TripPlan } from './types/travel';
+import { exportPlanAsJson, triggerPrintItinerary } from './utils/exportImport';
 
 function App() {
-  const [showNotifications, setShowNotifications] = useState(false);
-  const { plans, addPlan, deletePlan, updatePlan } = usePlanListViewModel();
-  const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
+  const { isDark, toggleTheme } = useTheme();
+  const { plans, addPlan, updatePlan, deletePlan } = useTripStore();
+  const [activePlanId, setActivePlanId] = useState<string | null>(null);
 
-  const handleSelectPlan = (plan: Plan) => {
-    setSelectedPlan(plan);
+  const activePlan = plans.find((p) => p.id === activePlanId) || null;
+
+  const handleCreatePlan = (title: string, destination: Destination | null = null) => {
+    const newPlan = createEmptyPlan(title, destination);
+    addPlan(newPlan);
+    setActivePlanId(newPlan.id);
   };
 
-  const handleBackToPlans = () => {
-    setSelectedPlan(null);
+  const handleImportPlan = (imported: TripPlan) => {
+    addPlan(imported);
+    setActivePlanId(imported.id);
+  };
+
+  const handleDeletePlan = (id: string) => {
+    deletePlan(id);
+    if (activePlanId === id) setActivePlanId(null);
   };
 
   return (
-    <ConfigProvider
-      theme={{
-        token: {
-          colorPrimary: '#3B82F6', // Blue 500
-          colorText: '#0F172A',    // Slate 900
-          fontFamily: 'Work Sans, sans-serif',
-          colorBgLayout: '#F0F9FF',
-        },
-        components: {
-            Button: {
-                colorPrimary: '#3B82F6',
-                algorithm: true,
-            },
-            Layout: {
-                headerBg: '#3B82F6',
-            }
-        }
-      }}
-    >
-      <Layout style={{ minHeight: '100vh' }}>
-        <Header className="bg-primary flex justify-between items-center px-6 shadow-md z-10">
-          <h1 className="text-white text-2xl font-heading font-bold m-0 tracking-tight">Travel Planner Pro</h1>
-          <Button type="primary" icon={<BellOutlined />} onClick={() => setShowNotifications(true)} className="bg-primary-dark border-primary-light hover:bg-primary-light shadow-sm">
-            Notifications
-          </Button>
-        </Header>
-        <Modal
-          title="Notifications"
-          open={showNotifications}
-          onCancel={() => setShowNotifications(false)}
-          footer={null}
-        >
-          <NotificationsPage onClose={() => setShowNotifications(false)} />
-        </Modal>
-        <Content style={{ padding: '24px 50px' }}>
-          {selectedPlan ? (
-            <PlanEditor 
-                plan={selectedPlan} 
-                onUpdatePlan={(p) => {
-                    updatePlan(p);
-                    setSelectedPlan(p); 
-                }} 
-                onBack={handleBackToPlans} 
-            />
-          ) : (
-            <PlanList 
-                plans={plans} 
-                onAddPlan={addPlan} 
-                onSelectPlan={handleSelectPlan} 
-                onDeletePlan={deletePlan} 
-            />
-          )}
-        </Content>
-      </Layout>
-    </ConfigProvider>
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
+      <AppHeader
+        activePlan={activePlan}
+        isDark={isDark}
+        onToggleTheme={toggleTheme}
+        onBackToDashboard={() => setActivePlanId(null)}
+        onExportJson={() => {
+          if (activePlan) exportPlanAsJson(activePlan);
+        }}
+        onPrint={triggerPrintItinerary}
+      />
+
+      {activePlan ? (
+        <PlanWorkspace plan={activePlan} onUpdatePlan={updatePlan} />
+      ) : (
+        <PlanDashboard
+          plans={plans}
+          onCreatePlan={handleCreatePlan}
+          onSelectPlan={(plan) => setActivePlanId(plan.id)}
+          onDeletePlan={handleDeletePlan}
+          onImportPlan={handleImportPlan}
+        />
+      )}
+    </div>
   );
 }
 
