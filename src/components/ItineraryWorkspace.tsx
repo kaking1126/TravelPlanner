@@ -24,6 +24,7 @@ import {
 import { DAY_COLORS } from '../data/curatedWorld';
 import { estimateLegTravel, haversineDistanceKm } from '../services/travelApi';
 import { RouteMinimap } from './RouteMinimap';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface ItineraryWorkspaceProps {
   destination: Destination | null;
@@ -52,6 +53,7 @@ export const ItineraryWorkspace: React.FC<ItineraryWorkspaceProps> = ({
   shortlist,
   onUpdateDays,
 }) => {
+  const { t, getCategoryLabel } = useLanguage();
   const [mapDayFilter, setMapDayFilter] = useState<string>('all');
   const [focusedActivityId, setFocusedActivityId] = useState<string | null>(null);
   const [dragState, setDragState] = useState<{
@@ -280,10 +282,10 @@ export const ItineraryWorkspace: React.FC<ItineraryWorkspaceProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-heading text-2xl font-bold text-slate-900 dark:text-white">
-              Flexible Itinerary
+              {t.itinerary.title}
             </h2>
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Drag stops to reorder or move across days. Click any card to focus it on the minimap.
+              {t.itinerary.subtitle}
             </p>
           </div>
           <button
@@ -292,7 +294,7 @@ export const ItineraryWorkspace: React.FC<ItineraryWorkspaceProps> = ({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-ocean-500 text-slate-800 dark:text-slate-100 shadow-sm transition-colors"
           >
             <CalendarPlus className="w-4 h-4 text-ocean-500" />
-            Add Day
+            {t.itinerary.addDay}
           </button>
         </div>
 
@@ -354,12 +356,12 @@ export const ItineraryWorkspace: React.FC<ItineraryWorkspaceProps> = ({
                       }}
                       className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-ocean-50 dark:bg-ocean-950/60 text-ocean-700 dark:text-ocean-300 hover:bg-ocean-100 dark:hover:bg-ocean-900/60 transition-colors"
                     >
-                      <Plus className="w-3.5 h-3.5" /> Add Spot
+                      <Plus className="w-3.5 h-3.5" /> {t.itinerary.addSpot}
                     </button>
                     {days.length > 1 && (
                       <button
                         onClick={() => handleRemoveDay(day.id)}
-                        title="Remove day"
+                        title={t.itinerary.removeDay}
                         className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -372,7 +374,7 @@ export const ItineraryWorkspace: React.FC<ItineraryWorkspaceProps> = ({
                 <div className="p-3.5 space-y-2.5">
                   {day.activities.length === 0 ? (
                     <div className="py-7 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 text-center text-xs text-slate-500 dark:text-slate-400">
-                      Drag a stop here or click <strong className="text-ocean-600 dark:text-ocean-400">+ Add Spot</strong> to start planning {day.label}.
+                      {t.itinerary.emptyDayBefore}<strong className="text-ocean-600 dark:text-ocean-400">+ {t.itinerary.addSpot}</strong>{t.itinerary.emptyDayAfter(day.label)}
                     </div>
                   ) : (
                     day.activities.map((act, idx) => {
@@ -461,7 +463,7 @@ export const ItineraryWorkspace: React.FC<ItineraryWorkspaceProps> = ({
                                         handleMoveWithinDay(day.id, idx, -1);
                                       }}
                                       disabled={idx === 0}
-                                      title="Move up"
+                                      title={t.itinerary.moveUp}
                                       className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-30"
                                     >
                                       <ChevronUp className="w-3.5 h-3.5" />
@@ -472,7 +474,7 @@ export const ItineraryWorkspace: React.FC<ItineraryWorkspaceProps> = ({
                                         handleMoveWithinDay(day.id, idx, 1);
                                       }}
                                       disabled={idx === day.activities.length - 1}
-                                      title="Move down"
+                                      title={t.itinerary.moveDown}
                                       className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 disabled:opacity-30"
                                     >
                                       <ChevronDown className="w-3.5 h-3.5" />
@@ -482,7 +484,7 @@ export const ItineraryWorkspace: React.FC<ItineraryWorkspaceProps> = ({
                                         e.stopPropagation();
                                         handleDeleteActivity(day.id, act.id);
                                       }}
-                                      title="Remove stop"
+                                      title={t.itinerary.removeStop}
                                       className="p-1 rounded text-slate-400 hover:text-rose-500"
                                     >
                                       <Trash2 className="w-3.5 h-3.5" />
@@ -542,7 +544,7 @@ export const ItineraryWorkspace: React.FC<ItineraryWorkspaceProps> = ({
                                       onChange={(e) =>
                                         handleMoveToDay(day.id, act.id, e.target.value)
                                       }
-                                      title="Move to another day"
+                                      title={t.itinerary.moveToDay}
                                       className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none"
                                     >
                                       {days.map((d) => (
@@ -564,7 +566,7 @@ export const ItineraryWorkspace: React.FC<ItineraryWorkspaceProps> = ({
                                       notes: e.target.value,
                                     })
                                   }
-                                  placeholder="Add quick note (tickets, food tip, meeting point)..."
+                                  placeholder={t.itinerary.notePlaceholder}
                                   className="w-full text-xs text-slate-600 dark:text-slate-300 placeholder:text-slate-400 bg-transparent border-b border-transparent focus:border-ocean-400 focus:outline-none pb-0.5"
                                 />
                               </div>
@@ -605,7 +607,7 @@ export const ItineraryWorkspace: React.FC<ItineraryWorkspaceProps> = ({
           >
             <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
               <h3 className="font-heading font-bold text-lg text-slate-900 dark:text-white">
-                Add to {addModalDay.label}
+                {t.itinerary.addToDay(addModalDay.label)}
               </h3>
               <button
                 onClick={() => setAddModalDayId(null)}
@@ -620,11 +622,11 @@ export const ItineraryWorkspace: React.FC<ItineraryWorkspaceProps> = ({
               <div className="space-y-2.5">
                 <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-ocean-500" />
-                  Quick Add from Shortlist
+                  {t.itinerary.quickAddShortlist}
                 </div>
                 {shortlist.length === 0 ? (
                   <p className="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl">
-                    Your shortlist is empty. Add spots on Step 1 (Destination) or create a custom activity below.
+                    {t.itinerary.emptyShortlist}
                   </p>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -638,7 +640,7 @@ export const ItineraryWorkspace: React.FC<ItineraryWorkspaceProps> = ({
                           {spot.name}
                         </div>
                         <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                          {spot.category} · ~{spot.suggestedDurationMin} min
+                          {getCategoryLabel(spot.category)} · ~{spot.suggestedDurationMin} {t.explorer.minUnit}
                         </div>
                       </button>
                     ))}
@@ -652,14 +654,14 @@ export const ItineraryWorkspace: React.FC<ItineraryWorkspaceProps> = ({
                 className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800"
               >
                 <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Or Add Custom Timeslot
+                  {t.itinerary.orCustom}
                 </div>
                 <input
                   type="text"
                   required
                   value={customTitle}
                   onChange={(e) => setCustomTitle(e.target.value)}
-                  placeholder="Activity title (e.g., Dinner at Ramen Alley)"
+                  placeholder={t.itinerary.customTitlePlaceholder}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500"
                 />
                 <div className="grid grid-cols-3 gap-2.5">
@@ -676,7 +678,7 @@ export const ItineraryWorkspace: React.FC<ItineraryWorkspaceProps> = ({
                   >
                     {DURATION_OPTIONS.map((m) => (
                       <option key={m} value={m}>
-                        {m} min
+                        {m} {t.explorer.minUnit}
                       </option>
                     ))}
                   </select>
@@ -685,28 +687,28 @@ export const ItineraryWorkspace: React.FC<ItineraryWorkspaceProps> = ({
                     onChange={(e) => setCustomCategory(e.target.value as SpotCategory)}
                     className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
                   >
-                    <option value="Landmark">Landmark</option>
-                    <option value="Food">Food</option>
-                    <option value="Culture">Culture</option>
-                    <option value="Museum">Museum</option>
-                    <option value="Nature">Nature</option>
-                    <option value="Shopping">Shopping</option>
-                    <option value="Neighborhood">Neighborhood</option>
-                    <option value="Other">Other</option>
+                    <option value="Landmark">{getCategoryLabel('Landmark')}</option>
+                    <option value="Food">{getCategoryLabel('Food')}</option>
+                    <option value="Culture">{getCategoryLabel('Culture')}</option>
+                    <option value="Museum">{getCategoryLabel('Museum')}</option>
+                    <option value="Nature">{getCategoryLabel('Nature')}</option>
+                    <option value="Shopping">{getCategoryLabel('Shopping')}</option>
+                    <option value="Neighborhood">{getCategoryLabel('Neighborhood')}</option>
+                    <option value="Other">{getCategoryLabel('Other')}</option>
                   </select>
                 </div>
                 <input
                   type="text"
                   value={customLocation}
                   onChange={(e) => setCustomLocation(e.target.value)}
-                  placeholder="Location / neighborhood (optional)"
+                  placeholder={t.itinerary.locationPlaceholder}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
                 />
                 <input
                   type="text"
                   value={customNotes}
                   onChange={(e) => setCustomNotes(e.target.value)}
-                  placeholder="Notes (optional)"
+                  placeholder={t.itinerary.notesPlaceholder}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
                 />
                 <div className="flex justify-end gap-2 pt-1">
@@ -715,13 +717,13 @@ export const ItineraryWorkspace: React.FC<ItineraryWorkspaceProps> = ({
                     onClick={() => setAddModalDayId(null)}
                     className="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
-                    Cancel
+                    {t.itinerary.cancel}
                   </button>
                   <button
                     type="submit"
                     className="px-4 py-2 rounded-xl text-xs font-semibold bg-ocean-600 hover:bg-ocean-700 text-white"
                   >
-                    Add Timeslot
+                    {t.itinerary.addTimeslot}
                   </button>
                 </div>
               </form>

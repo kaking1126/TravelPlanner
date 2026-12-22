@@ -4,6 +4,7 @@ import { MapContainer, TileLayer, CircleMarker, Tooltip, useMap } from 'react-le
 import { Globe2, Map as MapIcon } from 'lucide-react';
 import { Destination } from '../types/travel';
 import { CURATED_DESTINATIONS } from '../data/curatedWorld';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface WorldMapSwitcherProps {
   selectedDestination: Destination | null;
@@ -42,6 +43,7 @@ export const WorldMapSwitcher: React.FC<WorldMapSwitcherProps> = ({
   selectedDestination,
   onSelectDestination,
 }) => {
+  const { t } = useLanguage();
   // Default to crisp 2D Leaflet map (always fast, zero WebGL issues), with instant 3D Globe toggle
   const [mode, setMode] = useState<'2d' | '3d'>('2d');
   const containerRef = useRef<HTMLDivElement>(null);
@@ -163,7 +165,7 @@ export const WorldMapSwitcher: React.FC<WorldMapSwitcherProps> = ({
           }`}
         >
           <MapIcon className="w-3.5 h-3.5" />
-          2D Map
+          {t.worldMap.view2d}
         </button>
         <button
           type="button"
@@ -176,14 +178,14 @@ export const WorldMapSwitcher: React.FC<WorldMapSwitcherProps> = ({
           }`}
         >
           <Globe2 className="w-3.5 h-3.5" />
-          3D Globe
+          {t.worldMap.view3d}
         </button>
       </div>
 
       {/* Selected pill */}
       {selectedDestination && (
         <div className="absolute bottom-3 left-3 z-[400] px-3 py-1.5 rounded-xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-sm text-xs font-medium text-slate-800 dark:text-slate-100">
-          Selected: <span className="font-semibold text-ocean-600 dark:text-ocean-400">{selectedDestination.name}</span>, {selectedDestination.country}
+          {t.worldMap.selectedPrefix} <span className="font-semibold text-ocean-600 dark:text-ocean-400">{selectedDestination.name}</span>, {selectedDestination.country}
         </div>
       )}
 

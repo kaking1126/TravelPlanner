@@ -6,8 +6,10 @@ import {
   Download,
   Printer,
   ChevronLeft,
+  Languages,
 } from 'lucide-react';
 import { TripPlan } from '../types/travel';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface AppHeaderProps {
   activePlan: TripPlan | null;
@@ -26,6 +28,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onExportJson,
   onPrint,
 }) => {
+  const { toggleLanguage, t } = useLanguage();
+
   return (
     <header className="sticky top-0 z-40 h-16 border-b border-slate-200/80 dark:border-slate-800 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md print:hidden">
       <div className="max-w-[1440px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
@@ -37,7 +41,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-ocean-600 dark:hover:text-ocean-400 transition-colors shrink-0"
             >
               <ChevronLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">All Trips</span>
+              <span className="hidden sm:inline">{t.header.allTrips}</span>
             </button>
           ) : null}
 
@@ -50,11 +54,11 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             </div>
             <div className="text-left leading-tight">
               <span className="font-heading font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white block">
-                TravelPlanner
+                {t.appName}
               </span>
               {!activePlan && (
                 <span className="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">
-                  Global Itinerary Studio
+                  {t.appTagline}
                 </span>
               )}
             </div>
@@ -76,28 +80,39 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               <button
                 onClick={onExportJson}
                 id="btn-export-json"
-                title="Export trip as JSON"
+                title={t.header.exportJsonTitle}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
               >
                 <Download className="w-4 h-4" />
-                <span className="hidden md:inline">Export JSON</span>
+                <span className="hidden md:inline">{t.header.exportJson}</span>
               </button>
               <button
                 onClick={onPrint}
                 id="btn-print-itinerary"
-                title="Print itinerary summary"
+                title={t.header.printTitle}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
               >
                 <Printer className="w-4 h-4" />
-                <span className="hidden md:inline">Print</span>
+                <span className="hidden md:inline">{t.header.print}</span>
               </button>
             </>
           )}
 
           <button
+            onClick={toggleLanguage}
+            id="btn-toggle-language"
+            aria-label={t.langSwitchAria}
+            title={t.langSwitchAria}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-ocean-400 transition-colors"
+          >
+            <Languages className="w-4 h-4 text-ocean-500" />
+            <span>{t.langSwitchLabel}</span>
+          </button>
+
+          <button
             onClick={onToggleTheme}
             id="btn-toggle-theme"
-            aria-label="Toggle color theme"
+            aria-label={t.header.toggleThemeAria}
             className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-amber-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
           >
             {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}

@@ -8,6 +8,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { CostSummaryData } from '../types/travel';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface CostSummaryProps {
   costs: CostSummaryData;
@@ -15,18 +16,18 @@ interface CostSummaryProps {
 
 const SECTIONS: {
   key: keyof CostSummaryData;
-  title: string;
   icon: React.FC<{ className?: string }>;
   colorClass: string;
 }[] = [
-  { key: 'flights', title: 'Flights', icon: Plane, colorClass: 'text-ocean-500' },
-  { key: 'accommodation', title: 'Accommodation', icon: Hotel, colorClass: 'text-indigo-500' },
-  { key: 'activities', title: 'Activities & Tickets', icon: Ticket, colorClass: 'text-rose-500' },
-  { key: 'food', title: 'Food & Dining', icon: Utensils, colorClass: 'text-amber-500' },
-  { key: 'transportation', title: 'Local Transportation', icon: TrainFront, colorClass: 'text-emerald-500' },
+  { key: 'flights', icon: Plane, colorClass: 'text-ocean-500' },
+  { key: 'accommodation', icon: Hotel, colorClass: 'text-indigo-500' },
+  { key: 'activities', icon: Ticket, colorClass: 'text-rose-500' },
+  { key: 'food', icon: Utensils, colorClass: 'text-amber-500' },
+  { key: 'transportation', icon: TrainFront, colorClass: 'text-emerald-500' },
 ];
 
 export const CostSummary: React.FC<CostSummaryProps> = ({ costs }) => {
+  const { t } = useLanguage();
   const grandTotal = SECTIONS.reduce(
     (sum, sec) =>
       sum + costs[sec.key].reduce((s, item) => s + (item.cost || 0), 0),
@@ -39,16 +40,16 @@ export const CostSummary: React.FC<CostSummaryProps> = ({ costs }) => {
         <div>
           <h2 className="font-heading text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Wallet className="w-6 h-6 text-ocean-500" />
-            Cost Summary
+            {t.costs.title}
           </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Simple estimated trip budget overview (USD, static reference summary).
+            {t.costs.subtitle}
           </p>
         </div>
 
         <div className="rounded-2xl bg-ocean-600 text-white px-5 py-3 shadow-sm">
           <div className="text-[11px] uppercase tracking-wider text-ocean-100 font-semibold">
-            Estimated Total
+            {t.costs.estimatedTotal}
           </div>
           <div className="font-heading text-2xl font-bold">
             ${grandTotal.toLocaleString()}
@@ -57,7 +58,7 @@ export const CostSummary: React.FC<CostSummaryProps> = ({ costs }) => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {SECTIONS.map(({ key, title, icon: Icon, colorClass }) => {
+        {SECTIONS.map(({ key, icon: Icon, colorClass }) => {
           const items = costs[key];
           const subtotal = items.reduce((s, i) => s + (i.cost || 0), 0);
 
@@ -70,7 +71,7 @@ export const CostSummary: React.FC<CostSummaryProps> = ({ costs }) => {
                 <div className="flex items-center gap-2.5">
                   <Icon className={`w-5 h-5 ${colorClass}`} />
                   <h3 className="font-heading font-semibold text-base text-slate-900 dark:text-white">
-                    {title}
+                    {t.costs[key]}
                   </h3>
                 </div>
                 <span className="font-heading font-bold text-sm text-slate-900 dark:text-white">

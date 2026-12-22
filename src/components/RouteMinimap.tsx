@@ -12,6 +12,7 @@ import { Navigation, Layers } from 'lucide-react';
 import { DayPlan, Destination } from '../types/travel';
 import { DAY_COLORS } from '../data/curatedWorld';
 import { haversineDistanceKm } from '../services/travelApi';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface RouteMinimapProps {
   destination: Destination | null;
@@ -88,6 +89,7 @@ export const RouteMinimap: React.FC<RouteMinimapProps> = ({
   focusedActivityId,
   onSelectActivity,
 }) => {
+  const { t, getCategoryLabel } = useLanguage();
   const fallbackCenter: [number, number] = destination?.position || [35.6762, 139.6503];
 
   const visibleDays = useMemo(
@@ -173,11 +175,11 @@ export const RouteMinimap: React.FC<RouteMinimapProps> = ({
           <div className="flex items-center gap-2">
             <Navigation className="w-4 h-4 text-ocean-500" />
             <h3 className="font-heading font-semibold text-sm text-slate-900 dark:text-white">
-              Route Minimap
+              {t.minimap.title}
             </h3>
           </div>
           <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-            {mappedData.markers.length} mapped stop{mappedData.markers.length === 1 ? '' : 's'}
+            {t.minimap.stopsCount(mappedData.markers.length)}
             {mappedData.totalDistanceKm > 0
               ? ` · ${mappedData.totalDistanceKm.toFixed(1)} km`
               : ''}
@@ -194,7 +196,7 @@ export const RouteMinimap: React.FC<RouteMinimapProps> = ({
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
             }`}
           >
-            <Layers className="w-3 h-3" /> All Days
+            <Layers className="w-3 h-3" /> {t.minimap.allDays}
           </button>
           {days.map((day, idx) => {
             const color = DAY_COLORS[idx % DAY_COLORS.length];
@@ -272,7 +274,7 @@ export const RouteMinimap: React.FC<RouteMinimapProps> = ({
                       >
                         {marker.dayLabel} · #{marker.order}
                       </span>
-                      <span className="text-[10px] text-slate-500">{marker.category}</span>
+                      <span className="text-[10px] text-slate-500">{getCategoryLabel(marker.category)}</span>
                     </div>
                     <div className="font-heading font-bold text-sm text-slate-900">
                       {marker.title}
@@ -287,7 +289,7 @@ export const RouteMinimap: React.FC<RouteMinimapProps> = ({
 
         {mappedData.markers.length === 0 && (
           <div className="pointer-events-none absolute inset-x-4 bottom-4 z-[400] bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-xs text-slate-600 dark:text-slate-300 shadow-sm text-center">
-            Add spots from your shortlist to see numbered pins and routes here.
+            {t.minimap.emptyHint}
           </div>
         )}
       </div>

@@ -33,6 +33,7 @@ import {
   searchGlobalDestinations,
 } from '../services/travelApi';
 import { WorldMapSwitcher } from './WorldMapSwitcher';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface DestinationExplorerProps {
   destination: Destination | null;
@@ -60,6 +61,7 @@ export const DestinationExplorer: React.FC<DestinationExplorerProps> = ({
   onToggleShortlist,
   onNextStage,
 }) => {
+  const { t, dateLocale, getCategoryLabel } = useLanguage();
   const [query, setQuery] = useState('');
   const [searchResults, setSearchResults] = useState<Destination[]>([]);
   const [searching, setSearching] = useState(false);
@@ -141,7 +143,7 @@ export const DestinationExplorer: React.FC<DestinationExplorerProps> = ({
           {/* Global Search */}
           <div className="relative">
             <label htmlFor="input-destination-search" className="sr-only">
-              Search any city worldwide
+              {t.explorer.searchAria}
             </label>
             <div className="relative flex items-center">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
@@ -154,7 +156,7 @@ export const DestinationExplorer: React.FC<DestinationExplorerProps> = ({
                   setQuery(e.target.value);
                   setShowResults(true);
                 }}
-                placeholder="Search any city worldwide (e.g., Kyoto, Lisbon, Dubai)..."
+                placeholder={t.explorer.searchPlaceholder}
                 className="w-full pl-10 pr-10 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-ocean-500"
               />
               {searching ? (
@@ -176,7 +178,7 @@ export const DestinationExplorer: React.FC<DestinationExplorerProps> = ({
               <div className="absolute z-[500] mt-2 w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl overflow-hidden max-h-72 overflow-y-auto thin-scroll">
                 {searchResults.length === 0 && !searching ? (
                   <div className="p-4 text-sm text-slate-500 text-center">
-                    No destinations found. Try another city name.
+                    {t.explorer.noResults}
                   </div>
                 ) : (
                   searchResults.map((city) => (
@@ -192,7 +194,7 @@ export const DestinationExplorer: React.FC<DestinationExplorerProps> = ({
                             {city.name}
                           </div>
                           <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                            {city.country} {city.source === 'live' ? '· Live search' : `· ${city.iataCode}`}
+                            {city.country} {city.source === 'live' ? `· ${t.explorer.liveSearch}` : `· ${city.iataCode}`}
                           </div>
                         </div>
                       </div>
@@ -257,11 +259,11 @@ export const DestinationExplorer: React.FC<DestinationExplorerProps> = ({
                   >
                     {weather.isLive ? (
                       <>
-                        <Wifi className="w-3 h-3" /> Live
+                        <Wifi className="w-3 h-3" /> {t.explorer.live}
                       </>
                     ) : (
                       <>
-                        <WifiOff className="w-3 h-3" /> Estimate
+                        <WifiOff className="w-3 h-3" /> {t.explorer.estimate}
                       </>
                     )}
                   </span>
@@ -301,7 +303,7 @@ export const DestinationExplorer: React.FC<DestinationExplorerProps> = ({
                   <div className="grid grid-cols-5 gap-1.5 pt-2 border-t border-ocean-200/60 dark:border-slate-700">
                     {weather.daily.slice(0, 5).map((day) => {
                       const m = getWeatherMeta(day.weatherCode);
-                      const label = new Date(`${day.date}T12:00:00`).toLocaleDateString('en-US', {
+                      const label = new Date(`${day.date}T12:00:00`).toLocaleDateString(dateLocale, {
                         weekday: 'short',
                       });
                       return (
@@ -326,7 +328,7 @@ export const DestinationExplorer: React.FC<DestinationExplorerProps> = ({
                 <div className="grid grid-cols-3 gap-2 pt-1">
                   <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
                     <div className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
-                      <Coins className="w-3 h-3 text-ocean-500" /> Currency
+                      <Coins className="w-3 h-3 text-ocean-500" /> {t.explorer.currency}
                     </div>
                     <div className="text-xs font-semibold text-slate-900 dark:text-white mt-0.5 truncate">
                       {countryInfo.currencyCode} ({countryInfo.currencySymbol})
@@ -339,15 +341,15 @@ export const DestinationExplorer: React.FC<DestinationExplorerProps> = ({
                   </div>
                   <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
                     <div className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
-                      <Languages className="w-3 h-3 text-ocean-500" /> Language
+                      <Languages className="w-3 h-3 text-ocean-500" /> {t.explorer.language}
                     </div>
                     <div className="text-xs font-semibold text-slate-900 dark:text-white mt-0.5 truncate">
-                      {countryInfo.languages[0] || 'Local'}
+                      {countryInfo.languages[0] || t.explorer.local}
                     </div>
                   </div>
                   <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
                     <div className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
-                      <Clock className="w-3 h-3 text-ocean-500" /> Timezone
+                      <Clock className="w-3 h-3 text-ocean-500" /> {t.explorer.timezone}
                     </div>
                     <div className="text-xs font-semibold text-slate-900 dark:text-white mt-0.5 truncate">
                       {countryInfo.timezone?.replace(/^[^/]+\//, '') || destination.timezone}
@@ -360,10 +362,10 @@ export const DestinationExplorer: React.FC<DestinationExplorerProps> = ({
             <div className="flex-1 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white/60 dark:bg-slate-900/50 p-6 flex flex-col items-center justify-center text-center gap-2">
               <Compass className="w-8 h-8 text-ocean-400" />
               <div className="font-heading font-semibold text-slate-800 dark:text-slate-200">
-                Choose a destination
+                {t.explorer.chooseDestTitle}
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs">
-                Search any city worldwide, tap a quick-pick chip, or click a pin on the map/globe.
+                {t.explorer.chooseDestDesc}
               </p>
             </div>
           )}
@@ -378,13 +380,13 @@ export const DestinationExplorer: React.FC<DestinationExplorerProps> = ({
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
             <span className="inline-flex items-center gap-1.5">
               <CloudSun className="w-3.5 h-3.5 text-ocean-500" />
-              Powered by Open-Meteo, OpenStreetMap, REST Countries, Frankfurter & Wikipedia
+              {t.explorer.poweredBy}
             </span>
             <button
               onClick={onNextStage}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-ocean-600 hover:bg-ocean-700 text-white shadow-sm transition-colors"
             >
-              Continue to Flights
+              {t.explorer.continueToFlights}
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -397,20 +399,20 @@ export const DestinationExplorer: React.FC<DestinationExplorerProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="font-heading text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                Popular Spots in {destination.name}
+                {t.explorer.popularSpotsIn(destination.name)}
                 {spotsLive && (
                   <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-ocean-50 dark:bg-ocean-900/40 text-ocean-700 dark:text-ocean-300">
-                    Enriched via Wikipedia
+                    {t.explorer.enrichedWiki}
                   </span>
                 )}
               </h3>
               <p className="text-sm text-slate-500 dark:text-slate-400">
-                Shortlist spots you want to visit — they appear right inside your itinerary planner and minimap.
+                {t.explorer.shortlistHint}
               </p>
             </div>
 
             <div className="text-xs font-semibold text-ocean-700 dark:text-ocean-300 bg-ocean-50 dark:bg-ocean-950/60 border border-ocean-200/70 dark:border-ocean-800 px-3 py-1.5 rounded-full self-start sm:self-auto">
-              {shortlist.length} spot{shortlist.length === 1 ? '' : 's'} shortlisted
+              {t.explorer.shortlistedCount(shortlist.length)}
             </div>
           </div>
 
@@ -426,7 +428,7 @@ export const DestinationExplorer: React.FC<DestinationExplorerProps> = ({
                     : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
                 }`}
               >
-                {cat}
+                {getCategoryLabel(cat)}
               </button>
             ))}
           </div>
@@ -442,7 +444,7 @@ export const DestinationExplorer: React.FC<DestinationExplorerProps> = ({
             </div>
           ) : filteredSpots.length === 0 ? (
             <div className="p-8 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-sm text-slate-500 dark:text-slate-400">
-              No spots found in this category. Try selecting "All".
+              {t.explorer.noSpotsInCategory}
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -469,7 +471,7 @@ export const DestinationExplorer: React.FC<DestinationExplorerProps> = ({
                         </div>
                       )}
                       <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/90 text-slate-800 backdrop-blur-sm">
-                        {spot.category}
+                        {getCategoryLabel(spot.category)}
                       </span>
                     </div>
 
@@ -485,7 +487,7 @@ export const DestinationExplorer: React.FC<DestinationExplorerProps> = ({
 
                       <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
                         <span className="text-[11px] text-slate-400">
-                          ~{spot.suggestedDurationMin} min
+                          ~{spot.suggestedDurationMin} {t.explorer.minUnit}
                         </span>
                         <button
                           onClick={() => onToggleShortlist(spot)}
@@ -497,11 +499,11 @@ export const DestinationExplorer: React.FC<DestinationExplorerProps> = ({
                         >
                           {isAdded ? (
                             <>
-                              <Check className="w-3.5 h-3.5" /> Added
+                              <Check className="w-3.5 h-3.5" /> {t.explorer.added}
                             </>
                           ) : (
                             <>
-                              <Plus className="w-3.5 h-3.5" /> Add
+                              <Plus className="w-3.5 h-3.5" /> {t.explorer.add}
                             </>
                           )}
                         </button>

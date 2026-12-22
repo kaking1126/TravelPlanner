@@ -1,12 +1,14 @@
 import React from 'react';
 import { TripPlan } from '../types/travel';
 import { formatDuration } from '../services/travelApi';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface PrintableSummaryProps {
   plan: TripPlan;
 }
 
 export const PrintableSummary: React.FC<PrintableSummaryProps> = ({ plan }) => {
+  const { t, dateLocale } = useLanguage();
   const totalCost = [
     ...plan.costs.flights,
     ...plan.costs.accommodation,
@@ -22,8 +24,8 @@ export const PrintableSummary: React.FC<PrintableSummaryProps> = ({ plan }) => {
         <p className="text-sm text-slate-600 mt-1">
           {plan.destination
             ? `${plan.destination.name}, ${plan.destination.country} (${plan.destination.iataCode})`
-            : 'Destination TBD'}{' '}
-          · {plan.days.length} Days · Estimated Budget: ${totalCost.toLocaleString()}
+            : t.print.destTbd}{' '}
+          · {t.print.days(plan.days.length)} · {t.print.estimatedBudget}: ${totalCost.toLocaleString()}
         </p>
       </div>
 
@@ -31,13 +33,13 @@ export const PrintableSummary: React.FC<PrintableSummaryProps> = ({ plan }) => {
       {(plan.flights.arrival || plan.flights.departure) && (
         <section className="space-y-2">
           <h2 className="font-heading text-lg font-bold uppercase tracking-wider text-slate-700">
-            Flights
+            {t.print.flights}
           </h2>
           <div className="grid grid-cols-2 gap-4 text-sm">
             {plan.flights.arrival && (
               <div className="border border-slate-300 rounded-lg p-3">
                 <div className="font-semibold">
-                  Inbound · {plan.flights.arrival.flightNumber} ({plan.flights.arrival.airline})
+                  {t.print.inbound} · {plan.flights.arrival.flightNumber} ({plan.flights.arrival.airline})
                 </div>
                 <div>
                   {plan.flights.arrival.departureAirport} {plan.flights.arrival.departureTime} →{' '}
@@ -51,7 +53,7 @@ export const PrintableSummary: React.FC<PrintableSummaryProps> = ({ plan }) => {
             {plan.flights.departure && (
               <div className="border border-slate-300 rounded-lg p-3">
                 <div className="font-semibold">
-                  Outbound · {plan.flights.departure.flightNumber} ({plan.flights.departure.airline})
+                  {t.print.outbound} · {plan.flights.departure.flightNumber} ({plan.flights.departure.airline})
                 </div>
                 <div>
                   {plan.flights.departure.departureAirport} {plan.flights.departure.departureTime} →{' '}
@@ -69,7 +71,7 @@ export const PrintableSummary: React.FC<PrintableSummaryProps> = ({ plan }) => {
       {/* Day-by-Day Itinerary */}
       <section className="space-y-4">
         <h2 className="font-heading text-lg font-bold uppercase tracking-wider text-slate-700">
-          Itinerary Schedule
+          {t.print.schedule}
         </h2>
         {plan.days.map((day) => (
           <div key={day.id} className="break-inside-avoid border border-slate-300 rounded-lg p-4">
@@ -78,7 +80,7 @@ export const PrintableSummary: React.FC<PrintableSummaryProps> = ({ plan }) => {
               <span className="text-sm text-slate-600">{day.date}</span>
             </div>
             {day.activities.length === 0 ? (
-              <p className="text-sm text-slate-500 italic">No activities scheduled.</p>
+              <p className="text-sm text-slate-500 italic">{t.print.noActivities}</p>
             ) : (
               <ul className="space-y-2 text-sm">
                 {day.activities.map((act) => (
@@ -104,7 +106,7 @@ export const PrintableSummary: React.FC<PrintableSummaryProps> = ({ plan }) => {
       </section>
 
       <footer className="text-xs text-slate-400 border-t border-slate-200 pt-3">
-        Generated with TravelPlanner · Printed {new Date().toLocaleDateString()}
+        {t.print.footer(new Date().toLocaleDateString(dateLocale))}
       </footer>
     </div>
   );

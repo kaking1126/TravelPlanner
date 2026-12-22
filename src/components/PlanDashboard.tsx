@@ -13,6 +13,7 @@ import {
 import { Destination, TripPlan } from '../types/travel';
 import { CURATED_DESTINATIONS, FALLBACK_GRADIENTS } from '../data/curatedWorld';
 import { importPlanFromJsonFile } from '../utils/exportImport';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface PlanDashboardProps {
   plans: TripPlan[];
@@ -29,6 +30,7 @@ export const PlanDashboard: React.FC<PlanDashboardProps> = ({
   onDeletePlan,
   onImportPlan,
 }) => {
+  const { t } = useLanguage();
   const [showNewModal, setShowNewModal] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [importError, setImportError] = useState<string | null>(null);
@@ -50,7 +52,7 @@ export const PlanDashboard: React.FC<PlanDashboardProps> = ({
       const imported = await importPlanFromJsonFile(file);
       onImportPlan(imported);
     } catch (err: any) {
-      setImportError(err.message || 'Failed to import JSON.');
+      setImportError(err.message || t.dashboard.importFailed);
     } finally {
       e.target.value = '';
     }
@@ -62,11 +64,11 @@ export const PlanDashboard: React.FC<PlanDashboardProps> = ({
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-3 max-w-2xl">
           <h1 className="font-heading text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.1]">
-            Plan smarter trips,{' '}
-            <span className="text-ocean-600 dark:text-ocean-400">anywhere on Earth.</span>
+            {t.dashboard.heroTitleStart}
+            <span className="text-ocean-600 dark:text-ocean-400">{t.dashboard.heroTitleAccent}</span>
           </h1>
           <p className="text-slate-600 dark:text-slate-400 text-base sm:text-lg leading-relaxed">
-            Discover global destinations with live weather and tourist spots, arrange flights, build flexible drag-and-drop timeslots, and follow every stop on your interactive minimap.
+            {t.dashboard.heroDesc}
           </p>
         </div>
 
@@ -84,7 +86,7 @@ export const PlanDashboard: React.FC<PlanDashboardProps> = ({
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition-colors"
           >
             <Upload className="w-4 h-4" />
-            Import JSON
+            {t.dashboard.importJson}
           </button>
           <button
             id="btn-new-trip"
@@ -92,7 +94,7 @@ export const PlanDashboard: React.FC<PlanDashboardProps> = ({
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-ocean-600 hover:bg-ocean-700 text-white shadow-sm transition-colors"
           >
             <Plus className="w-4 h-4" />
-            New Trip
+            {t.dashboard.newTrip}
           </button>
         </div>
       </section>
@@ -107,10 +109,10 @@ export const PlanDashboard: React.FC<PlanDashboardProps> = ({
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="font-heading text-xl font-semibold text-slate-900 dark:text-white">
-            Your Trips
+            {t.dashboard.yourTrips}
           </h2>
           <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {plans.length} saved locally
+            {t.dashboard.savedLocally(plans.length)}
           </span>
         </div>
 
@@ -132,14 +134,14 @@ export const PlanDashboard: React.FC<PlanDashboardProps> = ({
                 <div className={`h-28 bg-gradient-to-br ${grad} relative p-4 flex flex-col justify-between`}>
                   <div className="flex justify-between items-start">
                     <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/90 text-slate-800 backdrop-blur-sm">
-                      {plan.destination ? plan.destination.country : 'Open Destination'}
+                      {plan.destination ? plan.destination.country : t.dashboard.openDestination}
                     </span>
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         onDeletePlan(plan.id);
                       }}
-                      title="Delete trip"
+                      title={t.dashboard.deleteTrip}
                       className="p-1.5 rounded-lg bg-black/20 hover:bg-rose-500/90 text-white transition-colors opacity-0 group-hover:opacity-100"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -154,28 +156,28 @@ export const PlanDashboard: React.FC<PlanDashboardProps> = ({
                   <div className="grid grid-cols-2 gap-y-2 text-xs text-slate-600 dark:text-slate-400">
                     <div className="flex items-center gap-1.5">
                       <MapPin className="w-3.5 h-3.5 text-ocean-500" />
-                      <span className="truncate">{plan.destination?.name || 'Not set'}</span>
+                      <span className="truncate">{plan.destination?.name || t.dashboard.notSet}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Calendar className="w-3.5 h-3.5 text-ocean-500" />
-                      <span>{plan.days.length} days</span>
+                      <span>{t.dashboard.daysCount(plan.days.length)}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Plane className="w-3.5 h-3.5 text-ocean-500" />
                       <span>
                         {plan.flights.arrival
                           ? `${plan.flights.arrival.departureAirport} → ${plan.flights.arrival.arrivalAirport}`
-                          : 'No flights yet'}
+                          : t.dashboard.noFlights}
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 text-ocean-500" />
-                      <span>{totalActivities} stops planned</span>
+                      <span>{t.dashboard.stopsPlanned(totalActivities)}</span>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs font-semibold text-ocean-600 dark:text-ocean-400">
-                    <span>Open Workspace</span>
+                    <span>{t.dashboard.openWorkspace}</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </div>
@@ -189,10 +191,10 @@ export const PlanDashboard: React.FC<PlanDashboardProps> = ({
       <section className="space-y-4">
         <div>
           <h2 className="font-heading text-xl font-semibold text-slate-900 dark:text-white">
-            Quick Start Destinations
+            {t.dashboard.quickStartTitle}
           </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Jump straight into planning with curated spots, airport codes, and live local info.
+            {t.dashboard.quickStartDesc}
           </p>
         </div>
 
@@ -202,7 +204,7 @@ export const PlanDashboard: React.FC<PlanDashboardProps> = ({
             return (
               <button
                 key={city.id}
-                onClick={() => onCreatePlan(`${city.name} Getaway`, city)}
+                onClick={() => onCreatePlan(t.dashboard.getawaySuffix(city.name), city)}
                 className="group text-left rounded-xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-ocean-400 dark:hover:border-ocean-500 transition-all shadow-sm"
               >
                 <div className={`h-16 bg-gradient-to-br ${grad} p-3 flex items-end justify-between`}>
@@ -237,7 +239,7 @@ export const PlanDashboard: React.FC<PlanDashboardProps> = ({
             className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-xl space-y-4"
           >
             <h3 className="font-heading text-xl font-bold text-slate-900 dark:text-white">
-              Create a New Trip
+              {t.dashboard.modalTitle}
             </h3>
             <form onSubmit={handleSubmitNew} className="space-y-4">
               <div>
@@ -245,7 +247,7 @@ export const PlanDashboard: React.FC<PlanDashboardProps> = ({
                   htmlFor="input-trip-title"
                   className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5"
                 >
-                  Trip Title
+                  {t.dashboard.tripTitleLabel}
                 </label>
                 <input
                   id="input-trip-title"
@@ -253,7 +255,7 @@ export const PlanDashboard: React.FC<PlanDashboardProps> = ({
                   autoFocus
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  placeholder="e.g., Autumn in Kyoto & Osaka"
+                  placeholder={t.dashboard.tripTitlePlaceholder}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-ocean-500"
                 />
               </div>
@@ -263,13 +265,13 @@ export const PlanDashboard: React.FC<PlanDashboardProps> = ({
                   onClick={() => setShowNewModal(false)}
                   className="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                 >
-                  Cancel
+                  {t.dashboard.cancel}
                 </button>
                 <button
                   type="submit"
                   className="px-5 py-2 rounded-xl text-sm font-semibold bg-ocean-600 hover:bg-ocean-700 text-white"
                 >
-                  Create Trip
+                  {t.dashboard.createTrip}
                 </button>
               </div>
             </form>

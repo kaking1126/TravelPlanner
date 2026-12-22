@@ -12,6 +12,7 @@ import { FlightPlanner } from './FlightPlanner';
 import { ItineraryWorkspace } from './ItineraryWorkspace';
 import { CostSummary } from './CostSummary';
 import { PrintableSummary } from './PrintableSummary';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface PlanWorkspaceProps {
   plan: TripPlan;
@@ -20,20 +21,20 @@ interface PlanWorkspaceProps {
 
 const STAGES: {
   id: WorkspaceStage;
-  label: string;
   step: string;
   icon: React.FC<{ className?: string }>;
 }[] = [
-  { id: 'destination', label: 'Destination', step: '1', icon: Globe2 },
-  { id: 'flights', label: 'Flights', step: '2', icon: Plane },
-  { id: 'schedule', label: 'Schedule & Map', step: '3', icon: CalendarClock },
-  { id: 'costs', label: 'Costs', step: '4', icon: Wallet },
+  { id: 'destination', step: '1', icon: Globe2 },
+  { id: 'flights', step: '2', icon: Plane },
+  { id: 'schedule', step: '3', icon: CalendarClock },
+  { id: 'costs', step: '4', icon: Wallet },
 ];
 
 export const PlanWorkspace: React.FC<PlanWorkspaceProps> = ({
   plan,
   onUpdatePlan,
 }) => {
+  const { t } = useLanguage();
   const [stage, setStage] = useState<WorkspaceStage>('destination');
 
   const handleSelectDestination = (dest: Destination) => {
@@ -89,10 +90,10 @@ export const PlanWorkspace: React.FC<PlanWorkspaceProps> = ({
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 space-y-6 print:hidden">
         {/* Stage Stepper Bar */}
         <nav
-          aria-label="Trip planning steps"
+          aria-label={t.workspace.stageAria}
           className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-soft"
         >
-          {STAGES.map(({ id, label, step, icon: Icon }) => {
+          {STAGES.map(({ id, step, icon: Icon }) => {
             const active = stage === id;
             return (
               <button
@@ -115,7 +116,7 @@ export const PlanWorkspace: React.FC<PlanWorkspaceProps> = ({
                   {step}
                 </span>
                 <Icon className="w-4 h-4 hidden sm:block" />
-                <span>{label}</span>
+                <span>{t.workspace[id]}</span>
               </button>
             );
           })}

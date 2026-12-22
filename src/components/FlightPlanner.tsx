@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Destination, FlightDetails, FlightOption } from '../types/travel';
 import { formatDuration, generateSmartFlights } from '../services/travelApi';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface FlightPlannerProps {
   destination: Destination | null;
@@ -40,6 +41,7 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
   onSyncDatesFromFlights,
   onNextStage,
 }) => {
+  const { t } = useLanguage();
   const destLabel = destination?.name || 'Tokyo';
 
   const [inboundFrom, setInboundFrom] = useState(
@@ -155,10 +157,10 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
             </div>
             <div>
               <h3 className="font-heading font-semibold text-base text-slate-900 dark:text-white">
-                {isInbound ? 'Inbound Flight' : 'Outbound Flight'}
+                {isInbound ? t.flights.inboundFlight : t.flights.outboundFlight}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                {isInbound ? 'Arrival at destination' : 'Return journey'}
+                {isInbound ? t.flights.inboundSub : t.flights.outboundSub}
               </p>
             </div>
           </div>
@@ -166,7 +168,7 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
           {current && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              {current.flightNumber || 'Saved'}
+              {current.flightNumber || t.flights.saved}
             </span>
           )}
         </div>
@@ -177,7 +179,7 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    From (city or IATA)
+                    {t.flights.fromLabel}
                   </label>
                   <input
                     type="text"
@@ -192,7 +194,7 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    To (city or IATA)
+                    {t.flights.toLabel}
                   </label>
                   <input
                     type="text"
@@ -209,7 +211,7 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
 
               <div>
                 <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                  Travel Date
+                  {t.flights.travelDate}
                 </label>
                 <input
                   type="date"
@@ -233,7 +235,7 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
                 }`}
               >
                 <Search className="w-4 h-4" />
-                Find Smart Flight Estimates
+                {t.flights.findSmart}
               </button>
             </>
           ) : (
@@ -241,11 +243,11 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    Airline
+                    {t.flights.airline}
                   </label>
                   <input
                     type="text"
-                    placeholder="e.g., Cathay Pacific"
+                    placeholder={t.flights.airlinePlaceholder}
                     value={current?.airline || ''}
                     onChange={(e) => handleManualField(type, 'airline', e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
@@ -253,11 +255,11 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    Flight Number
+                    {t.flights.flightNumber}
                   </label>
                   <input
                     type="text"
-                    placeholder="e.g., CX548"
+                    placeholder={t.flights.flightNumberPlaceholder}
                     value={current?.flightNumber || ''}
                     onChange={(e) => handleManualField(type, 'flightNumber', e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-mono"
@@ -267,7 +269,7 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    From IATA
+                    {t.flights.fromIata}
                   </label>
                   <input
                     type="text"
@@ -282,7 +284,7 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    To IATA
+                    {t.flights.toIata}
                   </label>
                   <input
                     type="text"
@@ -297,7 +299,7 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    Price (USD)
+                    {t.flights.priceUsd}
                   </label>
                   <input
                     type="number"
@@ -313,7 +315,7 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    Date
+                    {t.flights.date}
                   </label>
                   <input
                     type="date"
@@ -324,7 +326,7 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    Dep. Time
+                    {t.flights.depTime}
                   </label>
                   <input
                     type="time"
@@ -335,7 +337,7 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    Arr. Time
+                    {t.flights.arrTime}
                   </label>
                   <input
                     type="time"
@@ -355,10 +357,10 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                     <span className="font-mono font-bold text-slate-900 dark:text-white text-sm">
-                      {current.flightNumber || 'Flight'}
+                      {current.flightNumber || t.flights.flightFallback}
                     </span>
                     <span>•</span>
-                    <span>{current.airline || 'Airline'}</span>
+                    <span>{current.airline || t.flights.airlineFallback}</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-100">
                     <span>{current.departureAirport} {current.departureTime}</span>
@@ -392,7 +394,7 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
                     onClick={() => onUpdateFlights({ ...flights, [type]: null })}
                     className="text-[11px] text-slate-400 hover:text-rose-500"
                   >
-                    Clear
+                    {t.flights.clear}
                   </button>
                 </div>
               </div>
@@ -409,10 +411,10 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
         <div>
           <h2 className="font-heading text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Plane className="w-6 h-6 text-ocean-500" />
-            Flight Planning
+            {t.flights.title}
           </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Browse smart distance-based flight estimates or enter your already-booked flights manually.
+            {t.flights.subtitle}
           </p>
         </div>
 
@@ -428,7 +430,7 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
-            Smart Estimates
+            {t.flights.smartEstimates}
           </button>
           <button
             id="btn-flight-manual"
@@ -440,7 +442,7 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
             }`}
           >
             <Edit3 className="w-3.5 h-3.5" />
-            Manual Entry
+            {t.flights.manualEntry}
           </button>
         </div>
       </div>
@@ -454,7 +456,7 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-soft">
         <div className="flex flex-wrap items-center gap-4 text-sm">
           <div>
-            <span className="text-slate-500 dark:text-slate-400">Estimated Total Airfare: </span>
+            <span className="text-slate-500 dark:text-slate-400">{t.flights.totalAirfare} </span>
             <span className="font-heading font-bold text-lg text-slate-900 dark:text-white">
               ${totalFlightPrice.toLocaleString()}
             </span>
@@ -469,7 +471,7 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
               }
               className="text-xs font-semibold text-ocean-600 dark:text-ocean-400 hover:underline"
             >
-              Sync itinerary days to flight dates
+              {t.flights.syncDates}
             </button>
           )}
         </div>
@@ -478,7 +480,7 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
           onClick={onNextStage}
           className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-ocean-600 hover:bg-ocean-700 text-white shadow-sm transition-colors"
         >
-          Open Schedule & Minimap
+          {t.flights.openSchedule}
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>
@@ -496,10 +498,10 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
             <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
               <div>
                 <h3 className="font-heading font-bold text-lg text-slate-900 dark:text-white">
-                  {pickerType === 'arrival' ? 'Inbound' : 'Outbound'} Flight Estimates
+                  {t.flights.modalTitle(pickerType === 'arrival')}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Distance-based schedule & fare estimates — no API key required
+                  {t.flights.modalSub}
                 </p>
               </div>
               <button
@@ -533,7 +535,7 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
                       <span>{opt.arrivalAirport} {opt.arrivalTime}</span>
                     </div>
                     <div className="text-xs text-slate-500 dark:text-slate-400">
-                      {formatDuration(opt.durationMinutes)} · {opt.stops === 0 ? 'Nonstop' : `${opt.stops} stop`} · {opt.distanceKm.toLocaleString()} km
+                      {formatDuration(opt.durationMinutes)} · {opt.stops === 0 ? t.flights.nonstop : t.flights.stops(opt.stops)} · {opt.distanceKm.toLocaleString()} km
                     </div>
                   </div>
                   <div className="text-right shrink-0">
@@ -541,7 +543,7 @@ export const FlightPlanner: React.FC<FlightPlannerProps> = ({
                       ${opt.priceUsd}
                     </div>
                     <div className="text-[11px] font-medium text-ocean-600 dark:text-ocean-400">
-                      Select
+                      {t.flights.select}
                     </div>
                   </div>
                 </button>
