@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Globe2, Plane, CalendarClock, Wallet, ArrowRight } from 'lucide-react';
 import {
   Destination,
@@ -36,7 +36,6 @@ export const PlanWorkspace: React.FC<PlanWorkspaceProps> = ({
 }) => {
   const { t } = useLanguage();
   const [stage, setStage] = useState<WorkspaceStage>('destination');
-  const [showNextButton, setShowNextButton] = useState(false);
 
   const currentStageIdx = STAGES.findIndex((s) => s.id === stage);
   const nextStage = currentStageIdx >= 0 && currentStageIdx < STAGES.length - 1
@@ -45,28 +44,8 @@ export const PlanWorkspace: React.FC<PlanWorkspaceProps> = ({
 
   const goToStage = (next: WorkspaceStage) => {
     setStage(next);
-    setShowNextButton(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight;
-      const winHeight = window.innerHeight;
-      const hasOverflow = docHeight > winHeight + 60;
-      const nearBottom = scrollTop + winHeight >= docHeight - 240;
-      setShowNextButton(hasOverflow && nearBottom);
-    };
-
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleScroll);
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
-    };
-  }, [stage, plan.days.length, plan.shortlist.length]);
 
   const handleSelectDestination = (dest: Destination) => {
     const isSameCity = plan.destination?.id === dest.id;
@@ -188,23 +167,21 @@ export const PlanWorkspace: React.FC<PlanWorkspaceProps> = ({
 
           {stage === 'costs' && <CostSummary costs={plan.costs} />}
         </main>
-      </div>
 
-      {/* Floating Bottom-Right Next Step Button (shown when scrolled to bottom) */}
-      {nextStage && (
-        <button
-          id="btn-next-step-floating"
-          onClick={() => goToStage(nextStage.id)}
-          className={`fixed bottom-6 right-6 z-30 print:hidden inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-semibold bg-ocean-600 hover:bg-ocean-700 text-white shadow-lg hover:shadow-xl transition-all duration-200 ${
-            showNextButton
-              ? 'opacity-100 translate-y-0 pointer-events-auto'
-              : 'opacity-0 translate-y-3 pointer-events-none'
-          }`}
-        >
-          <span>{t.workspace.nextStep(t.workspace[nextStage.id])}</span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
-      )}
+        {/* Bottom-Right Next Step Button for each step */}
+        {nextStage && (
+          <div className="flex justify-end pt-2">
+            <button
+              id="btn-next-step"
+              onClick={() => goToStage(nextStage.id)}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-ocean-600 hover:bg-ocean-700 text-white shadow-md hover:shadow-lg transition-all"
+            >
+              <span>{t.workspace.nextStep(t.workspace[nextStage.id])}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+      </div>
 
       {/* Print-only formatted itinerary booklet */}
       <PrintableSummary plan={plan} />
