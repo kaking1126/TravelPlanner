@@ -63,6 +63,7 @@ const translations = {
       schedule: 'Schedule & Map',
       costs: 'Costs',
       dayLabel: (n: number) => `Day ${n}`,
+      nextStep: (label: string) => `Next: ${label}`,
     },
     explorer: {
       searchAria: 'Search any city worldwide',
@@ -234,6 +235,7 @@ const translations = {
       schedule: '行程表同地圖',
       costs: '預算開支',
       dayLabel: (n: number) => `第 ${n} 日`,
+      nextStep: (label: string) => `下一步：${label}`,
     },
     explorer: {
       searchAria: '搜尋全球任何城市',
